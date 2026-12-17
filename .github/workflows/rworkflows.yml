@@ -45,9 +45,7 @@ jobs:
         as_cran: ${{ true }}
         run_vignettes: ${{ true }}
         has_testthat: ${{ true }}
-        # Codecov now rejects tokenless uploads on protected branches.
-        # Re-enable after adding secrets.CODECOV_TOKEN for this repository.
-        run_covr: ${{ false }}
+        run_covr: ${{ true }}
         run_pkgdown: ${{ true }}
         has_runit: ${{ false }}
         has_latex: ${{ false }}
