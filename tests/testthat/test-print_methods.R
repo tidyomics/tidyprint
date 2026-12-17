@@ -60,3 +60,42 @@ test_that("pasilla prints without subsetting error", {
 
   expect_no_error(show(pasilla_se))
 })
+
+# https://github.com/tidyomics/tidyprint/issues/34
+# vec_rep_each() refuses a CompressedSplitDFrameList, and sizing it warns that
+# dim() / nrow() / ncol() on a DataFrameList are deprecated.
+test_that("nested SplitDataFrameList metadata prints", {
+  tidy_print_on()
+
+  n_samples <- 6L
+  tcr <- IRanges::SplitDataFrameList(rep(
+    list(S4Vectors::DataFrame(chain = c("TRA", "TRB"), cdr3 = c("A", "B"))),
+    n_samples
+  ))
+  exons <- IRanges::SplitDataFrameList(list(
+    S4Vectors::DataFrame(id = c("e1", "e1b")),
+    S4Vectors::DataFrame(id = "e2")
+  ))
+
+  # `$<-` keeps the SplitDataFrameList nested. The DataFrame() constructor
+  # expands it into one column per inner field, which is a different object.
+  se <- SummarizedExperiment::SummarizedExperiment(
+    assays = list(counts = matrix(0, nrow = 2, ncol = n_samples))
+  )
+  rownames(se) <- c("g1", "g2")
+  colnames(se) <- paste0("s", seq_len(n_samples))
+
+  row_data <- SummarizedExperiment::rowData(se)
+  row_data$exon <- exons
+  se <- SummarizedExperiment::`rowData<-`(se, value = row_data)
+
+  col_data <- SummarizedExperiment::colData(se)
+  col_data$cluster <- S4Vectors::Rle(rep(letters[1:2], length.out = n_samples))
+  col_data$tcr <- tcr
+  se <- SummarizedExperiment::`colData<-`(se, value = col_data)
+
+  expect_no_warning(
+    expect_output(show(se), "TRA:A,TRB:B")
+  )
+  expect_output(show(se), "e1,e1b")
+})

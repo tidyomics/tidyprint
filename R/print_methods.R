@@ -82,8 +82,8 @@ print.SummarizedExperiment <- function(x, n = 10, ...) {
   .samples  <- colnames(x_) %||% seq_len(onc)[col_slice]
 
   assays_ <- purrr::map(assays(x_), as_vec)
-  row_    <- purrr::map(rowData(x_), vec_rep, times = nc) |> purrr::map(maybe_phantom)
-  col_    <- purrr::map(colData(x_), vec_rep_each, times = nr) |> purrr::map(maybe_phantom)
+  row_    <- purrr::map(rowData(x_), repeat_metadata, times = nc)
+  col_    <- purrr::map(colData(x_), repeat_metadata, times = nr, each = TRUE)
 
   nn <- nc * nr
   out <- c(
