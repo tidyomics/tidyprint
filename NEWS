@@ -1,5 +1,10 @@
 # tidyprint NEWS
 
+## tidyprint 1.1.2
+
+### BUG FIXES
+- Printing no longer fails when `colData` or `rowData` holds a nested column such as a `SplitDataFrameList`. The column is shown with the one-line cell summary used by `DataFrame`, and the deprecated `dim()`, `nrow()`, and `ncol()` warnings raised while sizing it are avoided.
+
 ## tidyprint 1.1.1 (2026-08-21)
 
 ### BUG FIXES
